@@ -33,6 +33,47 @@ export function encryptSecret(plaintext: string, serverSecret: string): string {
   return Buffer.concat([iv, tag, encrypted]).toString("base64url");
 }
 
+/**
+ * Encrypt a provider token for storage in integration_connections.secretCiphertext.
+ * Format: base64(iv).base64(tag).base64(ciphertext) joined by ".".
+ * The key is SHA-256 of the server secret (AUTH_JWT_SECRET).
+ */
+export function encryptToken(plaintext: string, serverSecret: string): string {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKey(serverSecret), iv);
+  const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return [
+    iv.toString("base64"),
+    tag.toString("base64"),
+    encrypted.toString("base64"),
+  ].join(".");
+}
+
+/**
+ * Decrypt a token produced by encryptToken.
+ * Returns null on any failure (wrong secret, malformed payload) instead of throwing.
+ */
+export function decryptToken(ciphertext: string, serverSecret: string): string | null {
+  try {
+    const parts = ciphertext.split(".");
+    if (parts.length !== 3) return null;
+    const iv = Buffer.from(parts[0]!, "base64");
+    const tag = Buffer.from(parts[1]!, "base64");
+    const encrypted = Buffer.from(parts[2]!, "base64");
+    if (iv.length !== 12 || tag.length !== 16) return null;
+    const decipher = createDecipheriv("aes-256-gcm", encryptionKey(serverSecret), iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+/** Aliases using the GitHub connection vocabulary. */
+export const encryptGithubToken = encryptToken;
+export const decryptGithubToken = decryptToken;
+
 // Unpack and decrypt a value produced by encryptSecret.
 export function decryptSecret(ciphertext: string, serverSecret: string): string {
   const payload = Buffer.from(ciphertext, "base64url");

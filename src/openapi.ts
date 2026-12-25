@@ -269,6 +269,26 @@ const designLinkBody = {
     title: { type: "string", minLength: 1, maxLength: 180 },
   },
 };
+const githubConnectBody = {
+  type: "object",
+  required: ["repoUrl"],
+  properties: {
+    repoUrl: { type: "string", minLength: 1, maxLength: 500 },
+    branch: { type: "string", maxLength: 255 },
+    token: { type: "string", maxLength: 1000 },
+  },
+};
+const codeFilePutBody = {
+  type: "object",
+  required: ["path", "content", "message"],
+  properties: {
+    path: { type: "string", minLength: 1, maxLength: 1000 },
+    content: { type: "string", maxLength: 262144 },
+    message: { type: "string", minLength: 1, maxLength: 200 },
+    branch: { type: "string", maxLength: 255 },
+    sha: { type: "string", maxLength: 255 },
+  },
+};
 const reportBody = {
   type: "object",
   required: ["entityType", "entityId", "reason"],
@@ -916,6 +936,64 @@ const routes: Route[] = [
     path: "/api/v1/integrations/github/webhook",
     summary: "GitHub signed webhook receiver (HMAC verified, public)",
     tags: ["Integrations"],
+  },
+  {
+    method: "post",
+    path: "/api/v1/spaces/{slug}/integrations/github/connect",
+    summary: "Connect a GitHub repository to a Space",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+    body: githubConnectBody,
+  },
+  {
+    method: "get",
+    path: "/api/v1/spaces/{slug}/integrations/github",
+    summary: "GitHub connection for a Space",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+  },
+  {
+    method: "delete",
+    path: "/api/v1/spaces/{slug}/integrations/github",
+    summary: "Disconnect GitHub from a Space",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+  },
+  {
+    method: "get",
+    path: "/api/v1/spaces/{slug}/code/tree",
+    summary: "List a directory in the connected GitHub repository",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+    query: [
+      { name: "path", schema: { type: "string" } },
+      { name: "ref", schema: { type: "string" } },
+    ],
+  },
+  {
+    method: "get",
+    path: "/api/v1/spaces/{slug}/code/file",
+    summary: "Read a text file from the connected GitHub repository",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+    query: [
+      { name: "path", schema: { type: "string" }, required: true },
+      { name: "ref", schema: { type: "string" } },
+    ],
+  },
+  {
+    method: "put",
+    path: "/api/v1/spaces/{slug}/code/file",
+    summary: "Create or update a file in the connected GitHub repository",
+    tags: ["Integrations"],
+    auth: true,
+    params: [slugParam],
+    body: codeFilePutBody,
   },
   {
     method: "get",

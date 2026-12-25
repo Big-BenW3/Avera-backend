@@ -2,7 +2,7 @@
  * Buildspace API module: src/modules/ai/routes.ts
  * Exposes Space-scoped Project Memory settings and queued AI runs while excluding private chat content.
  *
- * NOTE: AI runs are recorded with status "queued" but nothing executes them —
+ * NOTE: AI runs are recorded with status "queued" but nothing executes them :
  * there is no worker in this deployment. A run only leaves that state once an
  * execution path exists.
  */

@@ -1,6 +1,6 @@
 /**
  * Buildspace API module: src/tests/helpers.ts
- * Real DATABASE_URL integration harness — confirms conn, creates isolated app+session.
+ * Real DATABASE_URL integration harness: confirms conn, creates isolated app+session.
  */
 import { createApp } from "../app.js";
 import { loadConfig } from "../config/env.js";

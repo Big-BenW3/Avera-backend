@@ -300,7 +300,7 @@ export function createApp(dependencies: AppEnv["Variables"]) {
         info: {
           title: "Avera API",
           version: "0.1.0",
-          description: "Standalone backend — Zod-validated routes.",
+          description: "Standalone backend: Zod-validated routes.",
         },
         servers: [{ url: "http://localhost:4000" }],
       } as any);

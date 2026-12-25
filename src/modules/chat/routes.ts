@@ -18,6 +18,7 @@ import {
   users,
 } from "../../db/schema.js";
 import { requireAuth, currentUserId } from "../../middleware/auth.js";
+import { publishRealtime } from "../../realtime/events.js";
 import { cleanText } from "../../lib/sanitize.js";
 import type { AppEnv } from "../../types.js";
 import { canAccess, resolveSpaceAccess } from "../spaces/access.js";
@@ -145,6 +146,18 @@ export function chatRoutes() {
         replyToMessageId: parsed.data.replyToMessageId ?? null,
       })
       .returning();
+    // Live fan-out: Space subscribers (space:{slug}) and conversation
+    // subscribers both learn about the new message without polling.
+    publishRealtime(context.get("redis"), {
+      type: "conversation.message_created",
+      channel: `space:${context.req.param("slug")}`,
+      payload: { conversationId, messageId: message!.id, spaceId: access!.spaceId },
+    });
+    publishRealtime(context.get("redis"), {
+      type: "conversation.message_created",
+      channel: `conversation:${conversationId}`,
+      payload: { conversationId, messageId: message!.id, spaceId: access!.spaceId },
+    });
     return context.json({ message }, 201);
   });
 
@@ -370,6 +383,11 @@ export function chatRoutes() {
         replyToMessageId: parsed.data.replyToMessageId ?? null,
       })
       .returning();
+    publishRealtime(context.get("redis"), {
+      type: "conversation.message_created",
+      channel: `conversation:${conversationId}`,
+      payload: { conversationId, messageId: message!.id },
+    });
     return context.json({ message }, 201);
   });
 

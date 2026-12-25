@@ -64,5 +64,21 @@ export type AppConfig = z.infer<typeof environmentSchema>;
  * tests deterministic and ensures no secret is accidentally read in browser code.
  */
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
-  return environmentSchema.parse(source);
+  const config = environmentSchema.parse(source);
+  if (config.NODE_ENV === "production") {
+    // Secure cookies are mandatory in production: session cookies must never
+    // travel over plain HTTP.
+    if (!config.AUTH_SECURE_COOKIES) {
+      throw new Error("AUTH_SECURE_COOKIES must be true when NODE_ENV is production.");
+    }
+    // Browser origins must be explicit HTTPS origins: no wildcards, no HTTP.
+    for (const origin of config.WEB_ORIGIN) {
+      if (!origin.startsWith("https://") || origin.includes("*")) {
+        throw new Error(
+          `WEB_ORIGIN entry "${origin}" must start with https:// and must not contain * when NODE_ENV is production.`,
+        );
+      }
+    }
+  }
+  return config;
 }

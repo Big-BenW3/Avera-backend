@@ -1,6 +1,6 @@
 /**
  * Buildspace API module: src/tests/routes.test.ts
- * Full coverage for every route — uses real DATABASE_URL (Neon) + fake Redis.
+ * Full coverage for every route: uses real DATABASE_URL (Neon) + fake Redis.
  * Confirms DB conn (`select 1`) before suite.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -52,7 +52,7 @@ describe("health + docs (public)", () => {
 
 // -----------------------------------------------------------------------------
 // Full auth lifecycle exercised end to end against the real database.
-describe("auth lifecycle — signup -> session -> me -> sign-in -> sign-out", () => {
+describe("auth lifecycle: signup -> session -> me -> sign-in -> sign-out", () => {
   it("POST /auth/sign-up 201 sets cookie, GET /auth/me 200, POST /sign-out 204, then me 401", async () => {
     const handle = `t-${Date.now().toString(36).slice(-6)}`;
     const email = `${handle}@example.com`;

@@ -2,7 +2,7 @@
  * Buildspace API module: src/tests/edge.test.ts
  * Null / validation / edited / SQL-injection / auth-guard edge cases for every module.
  * Uses real DATABASE_URL + fake Redis (same harness as routes.test.ts).
- * NOT run via inject — code-checked via `npm run check`; runtime `npm run test` will exercise these.
+ * NOT run via inject: code-checked via `npm run check`; runtime `npm run test` will exercise these.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createTestApp, createTestUser, cleanupUser } from "./helpers.js";
@@ -30,7 +30,7 @@ function json(r: Response) {
 }
 
 // ------------------------------------------------------------------ auth
-describe("auth edge — null, malformed, sqli", () => {
+describe("auth edge: null, malformed, sqli", () => {
   it("sign-up null body -> 400/422 from zod", async () => {
     const r = await ctx.app.request("/api/v1/auth/sign-up", {
       method: "POST",
@@ -73,7 +73,7 @@ describe("auth edge — null, malformed, sqli", () => {
     });
     expect([400, 422].includes(r.status)).toBe(true);
   });
-  it("sign-up sqli in email/handle does not inject — either 400/422 or creates isolated row safely parameterized", async () => {
+  it("sign-up sqli in email/handle does not inject: either 400/422 or creates isolated row safely parameterized", async () => {
     const r = await ctx.app.request("/api/v1/auth/sign-up", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -210,7 +210,7 @@ describe("discovery/people/ideas edge", () => {
     });
     expect(denied.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
-  it("idea id sqli path is treated as id string, not query — 404 not injection", async () => {
+  it("idea id sqli path is treated as id string, not query: 404 not injection", async () => {
     const r = await ctx.app.request(`/api/v1/ideas/${encodeURIComponent(SQLI_DROP)}`, {
       headers: { Cookie: cookie },
     });
@@ -231,7 +231,7 @@ describe("discovery/people/ideas edge", () => {
 });
 
 // ------------------------------------------------------------------ spaces edge
-describe("spaces edge — validation + sqli + permission", () => {
+describe("spaces edge: validation + sqli + permission", () => {
   let cookie = "";
   let slug = "";
   beforeAll(async () => {
@@ -339,7 +339,7 @@ describe("planning/tasks edge", () => {
       headers: { "Content-Type": "application/json", Cookie: cookie },
       body: JSON.stringify({ title: "N", body: "B long enough to pass string validation" }),
     } as any);
-    // title too short (1) should 400 — try valid then sqli
+    // title too short (1) should 400: try valid then sqli
     if (n.status === 400) {
       const n2 = await ctx.app.request(`/api/v1/spaces/${slug}/planning-notes`, {
         method: "POST",
@@ -400,7 +400,7 @@ describe("planning/tasks edge", () => {
 });
 
 // -------------------------------------------------------------- chat / notifications edge
-describe("chat/notifications edge — blocks + sqli body", () => {
+describe("chat/notifications edge: blocks + sqli body", () => {
   let aCookie = "",
     bCookie = "",
     bId = "";
